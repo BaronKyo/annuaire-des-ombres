@@ -1,0 +1,24 @@
+ANNUAIRE DES OMBRES - MISE EN LIGNE SUR VERCEL
+
+1. METTRE LE SITE EN LIGNE
+   Connecte-toi a ton compte Vercel, va sur https://vercel.com/drop
+   et depose le fichier zip tel quel. Choisis un nom, puis Deploy.
+   Le site marche deja, mais les fiches restent dans TON navigateur.
+
+2. PARTAGER LES FICHES AVEC LES AUTRES
+   a) Dans ton projet Vercel, onglet Storage : cree une base
+      "Upstash Redis" et connecte-la au projet.
+   b) Dans Settings > Environment Variables, ajoute :
+        Nom    : ANNUAIRE_MDP
+        Valeur : le mot de passe que tu donneras a ton groupe
+   c) Dans Deployments, menu "..." du dernier deploiement : Redeploy.
+
+Le site demande alors le mot de passe. Les fiches deja creees dans ton
+navigateur sont envoyees dans la base a ta premiere connexion.
+Toute personne qui a le mot de passe peut lire, modifier et supprimer.
+
+3. SI TU AVAIS DEJA MIS UNE ANCIENNE VERSION EN LIGNE
+   Chaque depot sur vercel.com/drop cree un NOUVEAU projet.
+   Connecte-y la meme base Upstash et remets ANNUAIRE_MDP, puis
+   Redeploy : tu retrouves toutes tes fiches.
+   Sans base, les fiches restent dans le navigateur, sur l'ancienne adresse.

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Annuaire des ombres</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23a90f1d'/%3E%3Cpath d='M8 7h16v18H8z' fill='%230e0a0b'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e0a0b;--up:#1b1214;--line:#3a2226;--ink:#f7eeee;--dim:#bda6a8;--red:#a90f1d;--hot:#ff6b70}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Grenze,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:4px;background:none;cursor:pointer}
+button:hover{background:#ffffff14}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:var(--red);border-color:var(--red);font-weight:700}.main:hover{background:#c71626}
+input,textarea,select{width:100%;min-height:46px;padding:9px 12px;border:1px solid #6b444a;border-radius:4px;background:#0e0a0b}
+::placeholder{color:#a88f92;opacity:1}
+.w{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);padding-block:26px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(34px,5vw,50px)}
+header p{margin:2px 0 0}
+#add{background:#0e0a0b;border-color:#0e0a0b;min-height:48px}#add:hover{background:#2a1518}
+nav{display:flex;flex-wrap:wrap;gap:10px}#go{display:flex;align-items:center;min-height:48px;padding:0 18px;border:1px solid #fff;border-radius:4px;color:#fff;text-decoration:none;font-weight:700}#go:hover{background:#0003}
+#q{margin-top:18px;min-height:52px;border-color:#0e0a0b;font-size:18px}
+</style>
+<header><div class="w">
+<div class="top"><div><h1>Annuaire des ombres</h1><p id="count" aria-live="polite">Ouverture du registre…</p></div>
+<nav><a id="go" href="#reglages" hidden>Réglages</a><button id="add" class="main" hidden>Ajouter une fiche</button></nav></div>
+<input id="q" type="search" placeholder="Chercher un nom, un clan, un hibou…" aria-label="Chercher dans l'annuaire" autocomplete="off">
+</div></header>
+
+<style>
+#f{display:flex;flex-wrap:wrap;gap:8px;padding-block:18px}
+#f button{padding:0 14px}
+#f button[aria-pressed=true]{background:var(--ink);color:#0e0a0b;border-color:var(--ink);font-weight:700}
+#note{margin:0 0 14px;color:var(--hot)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px}
+.r{display:flex;flex-direction:column;background:var(--up);border:1px solid var(--line);border-radius:3px 3px 22px 3px;box-shadow:0 8px 18px #0009;overflow:hidden;overflow-wrap:anywhere}
+.id{position:relative;background:var(--red);padding:14px 64px 12px 16px}
+.id .p{display:inline-block;margin:8px 0 0;padding:2px 10px;border-radius:3px;background:#0e0a0b;font-size:15px;font-weight:700}.urgent{border:2px solid #fff}.urgent .p{background:#fff;color:#8c0a16}.r h3{font-size:26px}.r .n{margin:3px 0 0}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0;padding:14px 16px}dt{font-size:14px;color:var(--dim)}dd{margin:0}
+.no{color:var(--dim)}
+.s{margin:0 16px 14px;padding-top:10px;border-top:1px dashed #6b444a;white-space:pre-line}.s b{display:block;font-size:14px;font-weight:400;color:var(--dim)}
+.r>button{margin:auto 16px 16px}
+.star{position:absolute;top:8px;right:8px;width:44px;padding:0;border:0;display:grid;place-items:center}.star svg{width:27px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round}.star[aria-pressed=true] svg{fill:#fff}
+#empty{padding:56px 0;border-top:1px solid var(--line)}#empty h2{font-size:32px}#empty p{margin:8px 0 20px;color:var(--dim);max-width:52ch}
+</style>
+<main id="vue" class="w" style="padding-bottom:90px">
+<div id="f" role="group" aria-label="Filtrer par type"></div>
+<p id="note" role="status" hidden></p>
+<div id="list"></div>
+<div id="empty" hidden><h2></h2><p></p><button class="main">Créer la première fiche</button></div>
+</main>
+
+<style>
+#reg{padding-block:28px 110px}#reg h2{font-size:32px}#reg>p{margin:6px 0 0;color:var(--dim)}
+.g{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}.g h3{font-size:26px}.g>p{margin:4px 0 14px;color:var(--dim);max-width:65ch}
+.l{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.l input{flex:1 1 220px;width:auto}.l select{flex:0 1 160px;width:auto}
+.l button{width:46px;min-height:46px;padding:0;display:grid;place-items:center}.l button:disabled{opacity:.3;cursor:default}.l svg{width:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.l small{flex-basis:100%;font-size:14px;color:var(--dim);margin-top:-4px}
+.plus{display:flex;flex-wrap:wrap;gap:8px}
+#bar{position:fixed;inset:auto 0 0;background:var(--up);border-top:1px solid var(--line);padding-block:12px}#bar .w{display:flex;flex-wrap:wrap;gap:10px;align-items:center}#bar p{margin:0 auto 0 0}
+#toast{z-index:2}
+@media(max-width:520px){.l input{flex-basis:100%}}
+</style>
+<section id="reg" class="w" hidden>
+<h2>Réglages des fiches</h2><p>Les changements s'appliquent à toutes les fiches, anciennes et nouvelles.</p>
+<div class="g"><h3>Types</h3><p>Les choix proposés pour classer un personnage.</p><div id="l-types"></div><div class="plus"><button data-add="types">Ajouter un type</button></div></div>
+<div class="g"><h3>Priorités</h3><p>De la plus basse à la plus haute. La première est donnée par défaut, la dernière met un cadre blanc autour de la fiche.</p><div id="l-prios"></div><div class="plus"><button data-add="prios">Ajouter une priorité</button></div></div>
+<div class="g"><h3>Informations</h3><p>Les champs de chaque fiche, dans l'ordre d'affichage. Prénom, nom et nom de nuit restent toujours présents.</p><div id="l-champs"></div><div class="plus"><button data-add="champs">Ajouter une information</button><span id="remise" class="plus"></span></div></div>
+<div id="bar" hidden><div class="w"><p id="rerr" role="status">Changements non enregistrés</p><button id="rno">Annuler</button><button id="rok" class="main">Enregistrer</button></div></div>
+</section>
+
+<style>
+dialog{width:min(680px,calc(100% - 20px));max-height:calc(100% - 20px);padding:0;border:1px solid var(--line);border-top:6px solid var(--red);border-radius:6px;background:var(--up);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#000c}
+form{padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:15px 16px}
+form h2{font-size:32px}form .x{grid-column:1/-1}
+form label{display:block;font-weight:500;margin-bottom:4px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}legend{font-weight:500;margin-bottom:4px;padding:0}
+fieldset label{position:relative;margin:0}
+fieldset input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+fieldset span{display:flex;align-items:center;min-height:46px;padding:0 16px;border:1px solid #6b444a;border-radius:4px;background:#0e0a0b}
+fieldset input:checked+span{background:var(--red);border-color:var(--hot);font-weight:700}
+fieldset input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+#champs{display:grid;grid-template-columns:subgrid;gap:15px 16px}#champs .x{grid-column:1/-1}
+textarea{min-height:88px;resize:vertical;display:block}
+#err{color:var(--hot);margin:0}
+.act{display:flex;flex-wrap:wrap;gap:10px}#del{margin-right:auto;color:var(--hot)}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:14px;padding:8px 10px 8px 18px;background:var(--ink);color:#0e0a0b;border-radius:4px;font-weight:500}
+#toast button{border-color:#0e0a0b}
+@media(max-width:520px){form{grid-template-columns:1fr;padding:18px}}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate autocomplete="off">
+<h2 id="dt" class="x">Nouvelle fiche</h2>
+<div><label for="prenom">Prénom</label><input id="prenom" maxlength="120"></div>
+<div><label for="nom">Nom</label><input id="nom" maxlength="120"></div>
+<div class="x"><label for="nuit">Nom de nuit</label><input id="nuit" maxlength="120"></div>
+<fieldset class="x" id="types"></fieldset>
+<fieldset class="x" id="prios"></fieldset>
+<div id="champs" class="x"></div>
+<p id="err" class="x" role="alert" hidden></p>
+<div class="act x"><button type="button" id="del">Supprimer</button><button type="button" id="cancel">Annuler</button><button class="main" id="save">Enregistrer</button></div>
+</form></dialog>
+<dialog id="porte" aria-labelledby="pt"><form id="pform">
+<h2 id="pt" class="x">Accès au registre</h2>
+<div class="x"><label for="mdp">Mot de passe du groupe</label><input id="mdp" type="password" autocomplete="current-password" required></div>
+<p id="perr" class="x" role="alert" style="margin:0;color:var(--hot)" hidden></p>
+<div class="act x"><button class="main">Entrer</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Annuler</button></div>
+
+<script>
+// Registre : base partagée via /api/fiches, ou ce navigateur tant que la base n'est pas connectée.
+window.registre=(()=>{
+const $=i=>document.getElementById(i),K='annuaire-fiches',KR='annuaire-reglages',P='annuaire-mdp';
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}};
+const localR=()=>{try{return JSON.parse(get(KR))}catch{return null}};
+const local=()=>{try{return JSON.parse(get(K))||{}}catch{return {}}};
+let mdp=get(P)||'',next=null,last='',nextR=null,lastR,cacheR=null,cache={},locked=false,seq=0;
+const R={local:''};
+const err=code=>Object.assign(new Error(code),{code});
+const emit=()=>{const j=JSON.stringify(cache);if(j===last)return;last=j;next?.({metadata:{fromCache:false},docs:Object.entries(cache).map(([id,v])=>({id,data:()=>v}))})};
+const emitR=()=>{const j=JSON.stringify(cacheR);if(j===lastR)return;lastR=j;nextR?.({exists:!!cacheR,data:()=>cacheR||undefined,metadata:{fromCache:false}})};
+function ask(msg){locked=true;$('perr').textContent=msg||'';$('perr').hidden=!msg;if(!$('porte').open)$('porte').showModal()}
+async function api(method,id,body){
+  let r;try{r=await fetch('/api/fiches'+(id==='*'?'?reglages=1':id?'?id='+encodeURIComponent(id):''),{method,headers:{'x-mdp':encodeURIComponent(mdp),...(body?{'content-type':'application/json'}:{})},body:body?JSON.stringify(body):undefined})}catch{throw err('unavailable')}
+  if(r.status===401){ask(mdp?'Mot de passe incorrect.':'');throw err('mdp')}
+  if(r.status===429){ask('Trop d\'essais. Réessaie dans 15 minutes.');throw err('mdp')}
+  if(r.status===404||r.status===400)throw err('invalid_argument');
+  const j=await r.json().catch(()=>({}));
+  if(r.status===503&&j.manque)throw Object.assign(err('config'),{manque:j.manque});
+  if(!r.ok)throw err('unavailable');
+  return j;
+}
+async function load(){
+  if(locked)return;const n=++seq;
+  try{
+    let {fiches,reglages}=await api('GET');
+    if(!fiches)throw err('unavailable');
+    const mine=Object.entries(local());
+    if(mine.length){const have=new Set(fiches.map(f=>f.id));
+      for(const [id,v] of mine)if(!have.has(id)){await api('PUT',id,v);fiches.push({...v,id})}
+      try{localStorage.removeItem(K)}catch{}}
+    const lr=localR();if(lr){if(!reglages){await api('PUT','*',lr);reglages=lr}try{localStorage.removeItem(KR)}catch{}}
+    if(n!==seq)return;
+    R.local='';cache=Object.fromEntries(fiches.map(({id,...v})=>[id,v]));cacheR=reglages||null;emitR();emit();
+  }catch(e){
+    if(e.code==='config'){R.local=e.manque==='mdp'?'Il manque le mot de passe ANNUAIRE_MDP dans Vercel.':'Pour les partager, connecte une base dans Vercel (voir LISEZMOI).';cache=local();cacheR=localR();emitR();emit()}
+  }
+}
+async function write(method,id,body){
+  if(R.local){const l=local();
+    if(method==='DELETE')delete l[id];else if(method==='PATCH'){if(!l[id])throw err('invalid_argument');l[id]={...l[id],...body}}else l[id]=body;
+    try{localStorage.setItem(K,JSON.stringify(l))}catch{throw err('unavailable')}
+    cache=l;emit();return}
+  await api(method,id,body);seq++;
+  cache={...cache};if(method==='DELETE')delete cache[id];else cache[id]=method==='PATCH'?{...cache[id],...body}:body;
+  emit();
+}
+async function writeR(v){if(R.local){try{localStorage.setItem(KR,JSON.stringify(v))}catch{throw err('unavailable')}}else{await api('PUT','*',v);seq++}cacheR=v;emitR()}
+R.doc=p=>{const id=p.split('/')[1];if(p.startsWith('reglages/'))return{set:writeR,onSnapshot(f){nextR=f}};return{set:v=>write('PUT',id,v),update:v=>write('PATCH',id,v),delete:()=>write('DELETE',id)}};
+R.collection=()=>({add:v=>write('PUT',crypto.randomUUID(),v),onSnapshot(f){next=f;load();setInterval(()=>{if(!document.hidden)load()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}});
+$('porte').oncancel=e=>e.preventDefault();
+$('pform').onsubmit=e=>{e.preventDefault();mdp=$('mdp').value;locked=false;
+  api('GET').then(()=>{try{localStorage.setItem(P,mdp)}catch{}$('mdp').value='';$('porte').close();load()}).catch(x=>{if(x.code!=='mdp')ask('Connexion impossible. Réessaie dans un instant.')})};
+return R})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),ID=['prenom','nom','nuit'];
+// Réglages d'origine ; l'id ne change jamais, seul le nom se modifie : les fiches déjà créées suivent.
+const DEF={types:['Créature magique','Mancie','Autres'].map(n=>({id:n,nom:n})),prios:['Normale','Importante','Urgente'].map(n=>({id:n,nom:n})),
+  champs:[{id:'clan',nom:'Clan / Meute'},{id:'cercle',nom:'Cercle'},{id:'hibou',nom:'Hibou'},{id:'source',nom:"Comment on a eu l'information",long:true}]};
+let cfg=DEF,cfgOk=false,draft=null,rows=[],db=null,ready=false,canWrite=false,filt='*',edit=null,base={},formF=DEF.champs,busy=false,tt,back=null;
+const copy=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const full=r=>[r.prenom,r.nom].filter(Boolean).join(' ');
+const title=r=>full(r)||r.nuit||'Identité inconnue';
+const rank=r=>Math.max(0,cfg.prios.findIndex(p=>p.id===r.priorite));
+const tname=r=>cfg.types.find(t=>t.id===r.type)?.nom||'';
+const holes=r=>!tname(r)||[...ID,...cfg.champs.map(c=>c.id)].some(k=>!r[k]);
+const filters=()=>[['*','Toutes',()=>true],['fav','Favoris',r=>!!r.favori],['prio','Prioritaires',r=>rank(r)>0],...cfg.types.map(t=>['t:'+t.id,t.nom,r=>r.type===t.id]),['todo','À compléter',holes]];
+const say=t=>{$('note').textContent=t||'';$('note').hidden=!t};
+const sort=()=>rows.sort((a,b)=>rank(b)-rank(a)||!!b.favori-!!a.favori||title(a).localeCompare(title(b),'fr',{sensitivity:'base'}));
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.800 9.500l6.400-.8z"/></svg>';
+
+function draw(){
+  const ds=document.activeElement?.dataset,focus=ds?.id||ds?.fav,fk=ds?.fav?'fav':'id',F=filters();
+  const reg=location.hash==='#reglages';
+  $('vue').hidden=$('q').hidden=reg;$('reg').hidden=!reg;
+  $('add').hidden=!canWrite||reg;$('go').hidden=!canWrite&&!reg;
+  $('go').textContent=reg?'Retour aux fiches':'Réglages';$('go').href=reg?'#annuaire':'#reglages';
+  if(!F.some(f=>f[0]===filt))filt='*';
+  $('f').innerHTML=F.map(([k,n,t])=>`<button data-f="${esc(k)}" aria-pressed="${k===filt}">${esc(n)}${ready?' '+rows.filter(t).length:''}</button>`).join('');
+  if(!ready)return;
+  sort();
+  const words=norm($('q').value).split(/\s+/).filter(Boolean),test=F.find(f=>f[0]===filt)[2];
+  const out=rows.filter(r=>{if(!test(r))return false;const h=norm([...ID.map(k=>r[k]),tname(r),...cfg.champs.map(c=>r[c.id])].join(' '));return words.every(w=>h.includes(w))});
+  $('count').textContent=rows.length+(rows.length>1?' fiches enregistrées':' fiche enregistrée');
+  const cell=(l,v)=>`<div><dt>${esc(l)}</dt><dd${v?'':' class="no"'}>${v?esc(v):'Inconnu'}</dd></div>`;
+  $('list').innerHTML=out.map(r=>{const k=rank(r);return `<article class="r${k&&k===cfg.prios.length-1?' urgent':''}"><div class="id"><h3>${esc(title(r))}</h3>${r.nuit&&full(r)?`<p class="n">${esc(r.nuit)}</p>`:''}${k?`<p class="p">${esc(cfg.prios[k].nom)}</p>`:''}${canWrite||r.favori?`<button class="star" data-fav="${esc(r.id)}" aria-pressed="${!!r.favori}" aria-label="Favori : ${esc(title(r))}" title="Favori"${canWrite?'':' disabled'}>${STAR}</button>`:''}</div>
+<dl>${cell('Type',tname(r))}${cfg.champs.filter(c=>!c.long).map(c=>cell(c.nom,r[c.id])).join('')}</dl>
+${cfg.champs.filter(c=>c.long).map(c=>`<p class="s"><b>${esc(c.nom)}</b>${r[c.id]?esc(r[c.id]):'<span class="no">Non renseigné</span>'}</p>`).join('')}
+${canWrite?`<button data-id="${esc(r.id)}" aria-label="Modifier ${esc(title(r))}">Modifier</button>`:''}</article>`}).join('');
+  const e=$('empty');e.hidden=out.length>0;
+  e.children[0].textContent=rows.length?'Aucune fiche trouvée':'Le registre est vide';
+  e.children[1].textContent=rows.length?'Essaie un autre mot ou un autre filtre.':'Une fiche peut rester incomplète : note ce que tu sais, complète plus tard.';
+  e.children[2].hidden=rows.length>0||!canWrite;
+  if(focus)[...document.querySelectorAll('[data-'+fk+']')].find(b=>b.dataset[fk]===focus)?.focus();
+}
+
+// Formulaire d'une fiche
+const keys=()=>[...ID,...formF.map(c=>c.id)];
+const read=()=>{const o={type:document.querySelector('[name=type]:checked')?.value||'',priorite:document.querySelector('[name=prio]:checked')?.value||''};keys().forEach(k=>o[k]=$(k).value.trim());return o};
+function build(){
+  formF=cfg.champs;
+  const radio=(n,l)=>l.map((t,i)=>`<label><input type="radio" name="${n}" id="${n}${i}" value="${esc(t.id)}"><span>${esc(t.nom)}</span></label>`).join('');
+  $('types').innerHTML='<legend>Type</legend>'+radio('type',cfg.types);
+  $('prios').innerHTML='<legend>Priorité</legend>'+radio('prio',cfg.prios);
+  $('champs').innerHTML=formF.map(c=>{const i=esc(c.id),lab=`<label for="${i}">${esc(c.nom)}</label>`;
+    if(c.long)return `<div class="x">${lab}<textarea id="${i}" maxlength="4000"></textarea></div>`;
+    if(c.id==='hibou')return `<div>${lab}<input id="hibou" inputmode="numeric" maxlength="40" placeholder="4 ou 5 chiffres"></div>`;
+    const v=[...new Set(rows.map(r=>r[c.id]).filter(Boolean))].sort();
+    return `<div>${lab}<input id="${i}" list="dl-${i}" maxlength="120"><datalist id="dl-${i}">${v.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`}).join('');
+}
+function fill(o){keys().forEach(k=>$(k).value=o[k]||'');
+  document.querySelectorAll('[name=type]').forEach(e=>e.checked=e.value===o.type);
+  document.querySelectorAll('[name=prio]').forEach(e=>e.checked=e.value===o.priorite)}
+function fail(t){$('err').textContent=t||'';$('err').hidden=!t}
+function open(id,vals){
+  const r=rows.find(x=>x.id===id);edit=id||null;build();
+  base={type:r&&tname(r)?r.type:'',priorite:cfg.prios[r?rank(r):0].id};keys().forEach(k=>base[k]=r?.[k]||'');
+  fill(vals||base);fail('');
+  $('dt').textContent=edit?'Modifier la fiche':'Nouvelle fiche';$('del').hidden=!edit;
+  if(!$('dlg').open)$('dlg').showModal();
+}
+function toast(t,undo){
+  clearTimeout(tt);$('toast').hidden=false;$('toast').firstElementChild.textContent=t;
+  const b=$('toast').lastElementChild;b.hidden=!undo;b.onclick=()=>{$('toast').hidden=true;undo()};
+  tt=setTimeout(()=>$('toast').hidden=true,undo?9000:3000);
+}
+const why=e=>e?.code==='quota_exceeded'?'Le registre est plein : supprime des fiches avant d\'en ajouter.':e?.code==='invalid_argument'?'Enregistrement refusé : tu n\'as peut-être pas le droit de modifier, ou la fiche a été supprimée.':'Pas enregistré : connexion indisponible. Réessaie dans un instant.';
+async function run(fn){
+  if(busy)return;busy=true;fail('');const B=[$('save'),$('del'),$('rok')];B.forEach(b=>b.disabled=true);
+  try{await fn()}catch(e){if($('dlg').open)fail(why(e));else if(!$('reg').hidden)$('rerr').textContent=why(e);else say(why(e))}
+  finally{busy=false;B.forEach(b=>b.disabled=false)}
+}
+$('form').onsubmit=e=>{e.preventDefault();
+  const v=read();
+  if(!v.prenom&&!v.nom&&!v.nuit&&!v.hibou)return fail('Indique au moins un prénom, un nom, un nom de nuit ou un hibou.');
+  run(async()=>{
+    if(edit){const d={};for(const k in v)if(v[k]!==base[k])d[k]=v[k];
+      if(Object.keys(d).length)await db.doc('fiches/'+edit).update(d)}
+    else await db.collection('fiches').add(v);
+    $('dlg').close();toast('Fiche enregistrée')})};
+$('del').onclick=()=>run(async()=>{
+  const id=edit,{id:_,...old}=rows.find(x=>x.id===id)||{id,...base};
+  await db.doc('fiches/'+id).delete();$('dlg').close();
+  toast('Fiche supprimée',()=>run(()=>db.doc('fiches/'+id).set(old)))});
+$('cancel').onclick=()=>$('dlg').close();
+$('add').onclick=$('empty').children[2].onclick=()=>open();
+$('list').onclick=e=>{const s=e.target.closest('[data-fav]');
+  if(s){const r=rows.find(x=>x.id===s.dataset.fav);if(r)run(()=>db.doc('fiches/'+r.id).update({favori:!r.favori}));return}
+  const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)};
+$('f').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=b.dataset.f;draw();[...$('f').children].find(x=>x.dataset.f===filt)?.focus()}};
+$('q').oninput=draw;
+
+// Page de réglages : on modifie un brouillon, enregistré d'un coup
+const LIST=['types','prios','champs'],WORD={types:'Nom du type',prios:'Nom de la priorité',champs:"Nom de l'information"};
+const ic=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,UP=ic('M6 14l6-6 6 6'),DOWN=ic('M6 10l6 6 6-6'),BIN=ic('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13');
+const used=(l,id)=>rows.filter(r=>l==='types'?r.type===id:l==='prios'?r.priorite===id:r[id]).length;
+function bar(){$('bar').hidden=!draft;$('rerr').textContent='Changements non enregistrés'}
+function regl(){
+  const d=draft||cfg;
+  for(const l of LIST)$('l-'+l).innerHTML=d[l].map((x,i)=>{const n=used(l,x.id),q=esc(x.nom||'sans nom');
+    return `<div class="l" data-l="${l}" data-i="${i}"><input id="${l}-${esc(x.id)}" value="${esc(x.nom)}" maxlength="60" placeholder="${WORD[l]}" aria-label="${WORD[l]}">
+${l==='champs'?`<select aria-label="Format de ${q}"><option value="">Texte court</option><option value="1"${x.long?' selected':''}>Texte long</option></select>`:''}
+<button data-m="-1" aria-label="Monter ${q}" title="Monter"${i?'':' disabled'}>${UP}</button><button data-m="1" aria-label="Descendre ${q}" title="Descendre"${i<d[l].length-1?'':' disabled'}>${DOWN}</button><button data-x aria-label="Supprimer ${q}" title="Supprimer"${l!=='champs'&&d[l].length<2?' disabled':''}>${BIN}</button>
+${n?`<small>Utilisé par ${n} fiche${n>1?'s':''}</small>`:''}</div>`}).join('');
+  $('remise').innerHTML=DEF.champs.filter(c=>!d.champs.some(x=>x.id===c.id)).map(c=>`<button data-back="${c.id}">Remettre « ${esc(c.nom)} »</button>`).join('');
+  bar();
+}
+const dr=()=>draft||=copy(cfg);
+$('reg').addEventListener('input',e=>{const p=e.target.closest('.l');if(!p)return;const x=dr()[p.dataset.l][p.dataset.i];
+  if(e.target.matches('select'))x.long=!!e.target.value;else x.nom=e.target.value;bar()});
+$('reg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  const p=b.closest('.l'),a=b.dataset.add;
+  if(p){const L=dr()[p.dataset.l],i=+p.dataset.i;
+    if('x' in b.dataset){const [x]=L.splice(i,1),n=used(p.dataset.l,x.id);regl();
+      if(n)$('rerr').textContent=p.dataset.l==='champs'?`« ${x.nom} » sera masqué sur ${n} fiche${n>1?'s':''}`:p.dataset.l==='types'?`${n} fiche${n>1?'s passeront':' passera'} en type inconnu`:`${n} fiche${n>1?'s passeront':' passera'} en « ${L[0].nom} »`;
+      return}
+    const j=i+ +b.dataset.m,id=L[i].id;[L[i],L[j]]=[L[j],L[i]];regl();$(p.dataset.l+'-'+id).focus()}
+  else if(a){const id=(a==='champs'?'x_':'t_')+Math.random().toString(36).slice(2,10);dr()[a].push({id,nom:''});regl();$(a+'-'+id).focus()}
+  else if(b.dataset.back){dr().champs.push(copy(DEF.champs.find(c=>c.id===b.dataset.back)));regl()}
+});
+$('rno').onclick=()=>{draft=null;regl()};
+$('rok').onclick=()=>{
+  if(!draft)return;
+  if(!cfgOk){$('rerr').textContent='Les réglages ne sont pas encore chargés. Réessaie dans un instant.';return}
+  for(const l of LIST){const seen=new Set();for(const x of draft[l]){x.nom=x.nom.trim();const k=norm(x.nom);
+    if(!k||seen.has(k)){$('rerr').textContent=k?`« ${x.nom} » est en double.`:'Il manque un nom.';$(l+'-'+x.id).focus();return}seen.add(k)}}
+  const d=copy(draft);
+  run(async()=>{await db.doc('reglages/annuaire').set(d);cfg=d;draft=null;regl();draw();toast('Réglages enregistrés')});
+};
+addEventListener('hashchange',()=>{draw();regl();scrollTo(0,0)});
+
+function resume(){if(back&&ready&&cfgOk&&canWrite){const b=back;back=null;open(b.edit,b.vals);base=b.base}}
+draw();regl();
+
+(async()=>{
+  db=window.registre;canWrite=true;
+  const t=setTimeout(()=>say('Le registre met du temps à répondre. Les fiches affichées peuvent ne pas être à jour.'),10000);
+  const cut=()=>{clearTimeout(t);canWrite=false;draw();if(!ready)$('count').textContent='Registre indisponible';say('La connexion au registre est coupée. Recharge la page.')};
+  db.doc('reglages/annuaire').onSnapshot(s=>{
+    const d=s.exists&&s.data();
+    if(d&&LIST.every(l=>Array.isArray(d[l]))&&d.types.length&&d.prios.length)cfg=d;else if(!s.metadata.fromCache)cfg=DEF;
+    if(!s.metadata.fromCache)cfgOk=true;
+    draw();if(!draft)regl();resume();
+  },cut);
+  db.collection('fiches').onSnapshot(s=>{
+    if(s.metadata.fromCache&&!s.docs.length)return;
+    if(!s.metadata.fromCache){clearTimeout(t);say(db.local?'Fiches gardées dans ce navigateur seulement. '+db.local:'')}
+    rows=s.docs.map(d=>({...d.data(),id:d.id}));
+    ready=true;draw();if($('reg').hidden)regl();resume();
+  },cut);
+
+})();
+}
+</script></body></html>
